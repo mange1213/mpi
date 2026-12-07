@@ -502,14 +502,16 @@ async function downloadExcel(){
   workbook.created=new Date();
   const page=workbook.addWorksheet('Report');
   page.views=[{showGridLines:false,zoomScale:85}];
-  // Match the image bounds to the A4 canvas: the earlier oversized row grid
-  // caused Excel's print scaling to shrink the report and leave excess whitespace.
-  for(let i=1;i<=12;i++)page.getColumn(i).width=9.45;
+  // Excel-only A4 sizing: make the worksheet print area match the A4 image
+  // aspect ratio so Excel does not scale the report down inside an oversized grid.
+  // 12 columns at 8.77 character units are approximately 792 px wide;
+  // 60 rows at 14.04 pt are approximately 1123 px high (A4 portrait ratio).
+  for(let i=1;i<=12;i++)page.getColumn(i).width=8.77;
   for(let i=1;i<=60;i++)page.getRow(i).height=14.04;
   const imageId=workbook.addImage({base64:canvas.toDataURL('image/png'),extension:'png'});
-  page.addImage(imageId,{tl:{col:0,row:0},ext:{width:794,height:1123}});
+  page.addImage(imageId,{tl:{col:0,row:0},ext:{width:792,height:1123}});
   page.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,
-   margins:{left:0.15,right:0.15,top:0.15,bottom:0.15,header:0,footer:0},
+   margins:{left:0,right:0,top:0,bottom:0,header:0,footer:0},
    horizontalDpi:300,verticalDpi:300};
   page.pageSetup.printArea='A1:L60';
   page.properties.defaultRowHeight=14.04;
